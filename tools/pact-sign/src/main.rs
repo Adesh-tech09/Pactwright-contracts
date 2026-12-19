@@ -3,6 +3,7 @@
 //!
 //! ```text
 //! pact-sign pact-id <contract> <buyer> <seller> <nonce> <condition_hash>
+//! pact-sign compute-pact-id --contract <C...> --buyer <G|C...> --seller <G|C...> (--idempotency-key <text> | --nonce <u64>) --condition-hash <hex> [--json]
 //! pact-sign verdict <pact_id> <condition_hash> <envelope_hash> <allow|deny> <amount> <issued_ledger>
 //! pact-sign usage <pact_id> <units>
 //! pact-sign pubkey
@@ -23,9 +24,11 @@
 //! for a valid signature, 1 for malformed input, and 2 for a cryptographic mismatch.
 
 mod delivery;
+mod flags;
 mod io;
 mod keygen;
 mod merkle;
+mod pact_id;
 mod verify_common;
 mod verify_usage;
 mod verify_vectors;
@@ -112,6 +115,14 @@ fn report(result: Result<(), verify_common::VerifyError>) {
     }
 }
 
+/// Runs one of the flag-based helper commands: invalid input exits 1 with the message.
+fn input_command(result: Result<(), String>) {
+    if let Err(message) = result {
+        eprintln!("pact-sign: {message}");
+        exit(1)
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let a = |i: usize| {
@@ -130,6 +141,10 @@ fn main() {
     }
     if command == Some("verify-merkle") {
         merkle::run(&args[1..]);
+        return;
+    }
+    if command == Some("compute-pact-id") {
+        input_command(pact_id::run(&args[1..]));
         return;
     }
     if command == Some("sign-delivery") {
