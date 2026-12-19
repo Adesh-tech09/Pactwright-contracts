@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-19 |
-| Progress | **73 / 79 tasks (92%)** |
+| Progress | **74 / 80 tasks (92%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -18,7 +18,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Section | Tasks | Done | % |
 |---|---|---|---|
 | Foundations (this repo) | 9 | 9 | 100% |
-| Phase 1 — Contracts MVP | 54 | 54 | 100% |
+| Phase 1 — Contracts MVP | 55 | 55 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
 | Cross-cutting (this repo) | 9 | 9 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
@@ -96,6 +96,7 @@ The `pact` escrow contract on testnet, tested and cost-bounded.
 - [x] **C-52** `test/vectors_vendor_hashes.rs`: check every vendored WASM against SHA256SUMS and reject unlisted files — wave · M · C-14 · #184 (2026-12-18)
 - [x] **C-53** `pact-sign compute-pact-id`: prints the `nonce` (from `--idempotency-key` or `--nonce`), `condition_hash` and `pact_id`, with `--json` adding the XDR inputs and preimage; `G...`/`C...` StrKeys validated with clear errors, checked against `test-vectors/nonce.json` and `test-vectors/pact_id.json` — wave · M · C-21 · closes #151 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
 - [x] **C-54** `pact-sign compute-receipt-leaf`: the `pactwright-receipt-v1` leaf for all four terminal transitions (`paid`, `settled`, `released`, `refunded`, or codes 1-4) from flags or `--input` JSON, with non-negative `i128` stroop amounts and an optional 32-byte `envelope_hash` that defaults to 32 zero bytes, checked against `test-vectors/receipt_leaf.json` — wave · M · C-21 · closes #153 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
+- [x] **C-55** `pact-sign decode-xdr --type verdict|usage|open-params`: decodes base64 (padded or not, standard or URL-safe) or hex (with or without `0x`) ScVal XDR into JSON with field names, hex hashes and decimal stroop strings; truncated, trailing or corrupt bytes exit 1 — wave · M · C-21 · closes #156 · `wave/pact-sign-issues-151-153-156-158` (2026-12-19)
 
 ## Phase 7 — v1
 
@@ -137,6 +138,7 @@ Ongoing work whose issues live in this repo.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-19 | `wave/pact-sign-issues-151-153-156-158` (#156) | C-55 (new, `[x]`) | `tools/pact-sign/src/decode_xdr.rs` adds `decode-xdr`, reading `--xdr` or `--file` text and parsing it as an `ScVal` with the XDR library before converting it to `VerdictAttestation`, `UsageVoucher` or `OpenParams`. Base64 is decoded in the crate, so no dependency or `Cargo.lock` change. `tests/decode_xdr.rs` (9 tests) round-trips all three types in seven encodings, decodes the `xdr` of every `verdict_attestation.json` and `usage_voucher.json` case, and rejects truncated, trailing, mistyped and malformed input. No core-team path, workflow or vendor change. Progress 73/79 (92%) → **74/80 (92%)**. |
 | 2026-12-19 | `wave/pact-sign-issues-151-153-156-158` (#153) | C-54 (new, `[x]`) | `tools/pact-sign/src/receipt_leaf.rs` adds `compute-receipt-leaf` (hex or `--json`) through `pactwright_pact::hashing::receipt_leaf`, taking flags or a vector case as `--input`. Unknown transitions, negative, signed or overflowing amounts, bad ledgers, short hashes and mixed input modes exit 1. `tests/receipt_leaf.rs` (10 tests) runs every vector by name, by code and as JSON, checks that an omitted envelope hash equals 32 zero bytes, and that every field reaches the hash. No core-team path, workflow, vendor or lockfile change. Progress 72/78 (92%) → **73/79 (92%)**. |
 | 2026-12-19 | `wave/pact-sign-issues-151-153-156-158` (#151) | C-53 (new, `[x]`) | `tools/pact-sign/src/pact_id.rs` adds `compute-pact-id` (text or `--json` with `nonce`, `pact_id`, `xdr_inputs`, `preimage`), using `pactwright_pact::hashing` so ids match the contract. It also takes `--contract`, because `pact_id` commits to the contract address (ADR-027). Bad StrKey checksums, secret seeds, other StrKey kinds, a signed or overflowing nonce and malformed hashes exit 1 without echoing the input. `tests/pact_id.rs` (10 tests) runs every `pact_id.json` and `nonce.json` case. No core-team path, workflow, vendor or lockfile change. Progress 71/77 (92%) → **72/78 (92%)**. |
 | 2026-12-18 | `wave/vector-integrity` (#181–184) | C-49, C-50, C-51, C-52 (new, `[x]`) | Added chained receipt, OpenParams XDR, byte order and vendored WASM regression tests. |

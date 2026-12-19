@@ -5,6 +5,7 @@
 //! pact-sign pact-id <contract> <buyer> <seller> <nonce> <condition_hash>
 //! pact-sign compute-pact-id --contract <C...> --buyer <G|C...> --seller <G|C...> (--idempotency-key <text> | --nonce <u64>) --condition-hash <hex> [--json]
 //! pact-sign compute-receipt-leaf --pact-id <hex> --transition paid|settled|released|refunded --to-seller <stroops> --to-buyer <stroops> [--envelope-hash <hex>] --ledger <u32> [--json]
+//! pact-sign decode-xdr --type verdict|usage|open-params (--xdr <base64|hex> | --file <path>) [--encoding auto|hex|base64]
 //! pact-sign verdict <pact_id> <condition_hash> <envelope_hash> <allow|deny> <amount> <issued_ledger>
 //! pact-sign usage <pact_id> <units>
 //! pact-sign pubkey
@@ -24,6 +25,7 @@
 //! The `verify-verdict`, `verify-usage` and `verify-delivery` commands are offline: they exit 0
 //! for a valid signature, 1 for malformed input, and 2 for a cryptographic mismatch.
 
+mod decode_xdr;
 mod delivery;
 mod flags;
 mod io;
@@ -151,6 +153,10 @@ fn main() {
     }
     if command == Some("compute-receipt-leaf") {
         input_command(receipt_leaf::run(&args[1..]));
+        return;
+    }
+    if command == Some("decode-xdr") {
+        input_command(decode_xdr::run(&args[1..]));
         return;
     }
     if command == Some("sign-delivery") {
