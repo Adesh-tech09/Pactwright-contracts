@@ -29,8 +29,11 @@ mod invariants;
 mod lifecycle;
 mod vectors;
 mod vectors_chained_e2e;
+mod vectors_condition_canon;
+mod vectors_domain_separation;
 mod vectors_endianness;
 mod vectors_open_params_xdr;
+mod vectors_schema;
 mod vectors_vendor_hashes;
 
 use ed25519_dalek::{Signer, SigningKey};
