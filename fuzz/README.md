@@ -11,6 +11,10 @@ crate-internal hashing used to sign attestations.
 | `fuzz_deadlines_never_trap` | Random deadlines and ledger jumps never trap: every call returns a value or a contract error. |
 | `fuzz_metered_amounts_sum_to_cap` | Random caps, unit prices and voucher units: `close_meter` pays `units × unit_price` and returns the rest with an empty escrow, or rejects an over-cap product without moving funds. |
 | `fuzz_usage_voucher_binds_pact_key_and_units` | A usage voucher with a random or corrupted signature, another pact's voucher, a different (including decreasing) unit count or a foreign meter key never settles; the untouched voucher still does. |
+| `fuzz_id_derivation.rs` | `nonce_from_key` and `pact_id` never panic on arbitrary 0..512-byte keys and condition hashes, are deterministic, and differ for different inputs; a repeat `open` fails closed. |
+| `fuzz_verdict_sig.rs` | Random 64-byte signatures and single-bit flips of `pact_id`, `condition_hash`, `envelope_hash`, `amount` or the signature are rejected by `record_verdict`; the pact stays `Funded`. |
+| `fuzz_meter_sig.rs` | Random signatures and single-bit mutations of a buyer-signed voucher never settle `close_meter`; the pact stays `Funded`. |
+| `fuzz_terminal_absorbing.rs` | After any terminal path, random verdict, settle, close, release, TTL and ledger-advance sequences change neither `get_pact` nor any balance. |
 
 ## Running
 

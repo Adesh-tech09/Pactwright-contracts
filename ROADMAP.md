@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-19 |
-| Progress | **75 / 81 tasks (93%)** |
+| Last updated | 2026-12-21 |
+| Progress | **79 / 85 tasks (93%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -18,7 +18,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Section | Tasks | Done | % |
 |---|---|---|---|
 | Foundations (this repo) | 9 | 9 | 100% |
-| Phase 1 — Contracts MVP | 56 | 56 | 100% |
+| Phase 1 — Contracts MVP | 60 | 60 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
 | Cross-cutting (this repo) | 9 | 9 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
@@ -98,6 +98,10 @@ The `pact` escrow contract on testnet, tested and cost-bounded.
 - [x] **C-54** `pact-sign inspect-cert <file|->`: offline certificate summary that recomputes the receipt leaf with `hashing::receipt_leaf`, checks display amounts against the committed stroops and folds the Merkle proof for anchored certificates; tampered certificates exit 2 — wave · M · C-21 · #161 (2026-12-19)
 - [x] **C-55** `pact-sign stroops --to-stroops/--from-stroops`: exact decimal ⇄ `i128` stroop conversion with integer math only; rejects more than 7 decimals, scientific notation, signs, negatives and `i128` overflow — wave · T · C-21 · #163 (2026-12-19)
 - [x] **C-56** `tools/pact-sign/README.md`: every subcommand, stdin/env conventions, exit codes and examples run against the binary; `tests/readme_sync.rs` fails when `--help` and the README drift — wave · M · C-21 · #166 (2026-12-19)
+- [x] **C-57** `test/fuzz_id_derivation.rs`: bolero properties for `nonce_from_key` and `pact_id` — arbitrary 0..512-byte idempotency keys and 32-byte condition hashes never panic, are deterministic and give distinct outputs (prefix and NUL-delimited keys included); `open` returns the documented id and a repeat open fails closed with `AlreadyExists` — wave · M · C-16 · ARCH §4 · #195 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-58** `test/fuzz_verdict_sig.rs`: random 64-byte signatures and single-bit flips of `pact_id`, `condition_hash`, `envelope_hash`, `amount` and the signature (bits 0 and 511 included) are all rejected by `record_verdict`, the pact stays `Funded` with its escrow intact, and the untouched pair is still accepted — wave · H · C-16 · ARCH §4.4 · #196 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-59** `test/fuzz_meter_sig.rs`: random signatures and single-bit mutations of a buyer-signed `UsageVoucher` (units, `pact_id`, signature; `units + 1` on a valid voucher; a foreign key; another pact's voucher) never settle `close_meter`; the pact stays `Funded`, and the untouched voucher still settles — wave · H · P7-01, C-16 · ARCH §4.4, ADR-010 · #197 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-60** `test/fuzz_terminal_absorbing.rs`: after each of the five terminal paths (M2 settle, `Silence::Pay` settle, `close_meter`, Denied release, expired release), random sequences of `record_verdict`, `settle`, `close_meter`, `release`, `extend_pact_ttl` and ledger advances leave `get_pact` and every token balance identical — wave · M · C-16 · ARCH_ESSENTIALS §4 · #198 · `test/fuzz-adversarial-harnesses` (2026-12-21)
 
 ## Phase 7 — v1
 
@@ -139,6 +143,7 @@ Ongoing work whose issues live in this repo.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | `test/fuzz-adversarial-harnesses` (#195, #196, #197, #198) | C-57, C-58, C-59, C-60 (new, `[x]`) | Four test-only bolero harnesses, each registered in `test/mod.rs` and listed in `fuzz/README.md`: `fuzz_id_derivation.rs` (nonce and `pact_id` determinism and distinctness, repeat `open` fails closed), `fuzz_verdict_sig.rs` (random signatures and single-bit mutations rejected by `record_verdict`), `fuzz_meter_sig.rs` (the same for `close_meter` vouchers) and `fuzz_terminal_absorbing.rs` (every terminal path stays byte-identical under random calls and ledger jumps). No contract, hashing, workflow, lockfile or core-team path changed. Progress 75/81 → **79/85 (93%)**, Phase 1 56 → 60. |
 | 2026-12-19 | `feat/pact-sign-exit-codes-inspect-cert` (#160, #161, #163, #166) | C-53, C-54, C-55, C-56 (new, `[x]`) | `pact-sign` gets one exit-code table (0/1/2/3) and a global `--json` error envelope for every subcommand, `inspect-cert` (offline leaf, amount and Merkle check of a Studio certificate), `stroops` (exact integer decimal ⇄ stroop conversion) and a README covering every subcommand, kept in sync with `--help` by `tests/readme_sync.rs`. Behaviour change: malformed `verify-merkle` input and a short proof entry now exit 1 instead of 2, and an unreadable `--body-file` exits 3 instead of 1. Tool-only; no contract, `hashing.rs`, workflow, vendor or lockfile change. Progress 71/77 (92%) → **75/81 (93%)**. |
 | 2026-12-18 | `wave/vector-integrity` (#181–184) | C-49, C-50, C-51, C-52 (new, `[x]`) | Added chained receipt, OpenParams XDR, byte order and vendored WASM regression tests. |
 | 2026-12-18 | `wave/contracts-issues-91-95-139-150` (#150, #139, #95, #91) | C-46, C-47, C-48, XC-25 (all new, `[x]`) | Four issues in one branch: `pact-sign sign-delivery`/`verify-delivery` with `delivery.rs` and vector/binary/negative tests (#150, C-46); `test/integration_refund_vault.rs` covering M0 full/partial refund, double-refund, one-stroop-short, unauthorized caller and vault/escrow isolation with the vendored `refund_vault.wasm` and M2 `pact` on one SAC (#139, C-47); `scripts/deploy.sh --dry-run` validates all inputs and prints redacted `stellar` commands with no network call (#95, C-48); `docs/ERRORS.md` maps all 15 codes to names, meanings and entrypoints, checked with grep, and the README links it (#91, XC-25). No core-team path, vendor WASM, workflow or lockfile changed. |
