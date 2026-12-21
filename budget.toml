@@ -38,3 +38,14 @@ record_verdict = { instructions = 1_900_000, disk_read_bytes = 0,   write_bytes 
 settle         = { instructions = 1_380_000, disk_read_bytes = 290, write_bytes = 1_450 }
 release        = { instructions = 1_190_000, disk_read_bytes = 150, write_bytes = 1_310 }
 close_meter    = { instructions = 2_350_000, disk_read_bytes = 290, write_bytes = 1_550 }
+
+# -- Fees (stroops of XLM) ---------------------------------------------------
+# Fee charged on testnet, from docs/benchmarks/2026-10-28-testnet.json and the
+# "Fee charged" column of docs/BENCHMARKS.md. Consumed by scripts/fee-ratio-check.py
+# (ROADMAP XC-28) to prove the settle fee stays under 0.5% of a 1 USDC pact.
+[fees_stroops]
+open           = 181_442
+record_verdict = 8_791
+settle         = 12_059
+release        = 8_750
+close_meter    = 12_694
