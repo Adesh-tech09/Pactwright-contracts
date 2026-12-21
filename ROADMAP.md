@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-19 |
-| Progress | **75 / 81 tasks (93%)** |
+| Last updated | 2026-12-21 |
+| Progress | **79 / 85 tasks (93%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -20,7 +20,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Foundations (this repo) | 9 | 9 | 100% |
 | Phase 1 — Contracts MVP | 56 | 56 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
-| Cross-cutting (this repo) | 9 | 9 | 100% |
+| Cross-cutting (this repo) | 13 | 13 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
 | Phase 9 — v2 | 1 | 0 | 0% |
 
@@ -134,11 +134,16 @@ Ongoing work whose issues live in this repo.
 - [x] **XC-23** `docs/RUNBOOK-local-network.md`: an empty machine to an opened and settled pact on a local network, on a test token the guide deploys itself, with every command and its real output recorded and the teardown at the end — wave · M · C-21 · #99 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
 - [x] **XC-24** `pactwright-testutils` crate docs: the module-level page a newcomer reads before `builder.rs`, and the crate's first doc examples, compiled by `cargo test --doc` (0 → 2) — wave · S · XC-20 · #100 · `docs/local-runbook-glossary-96-98-99-100` (2026-12-17)
 - [x] **XC-25** `docs/ERRORS.md`: every contract error code (1–15) mapped to its name, meaning and the entrypoints that return it, checked against the source with `grep`, and linked from the README — wave · T · C-02 · #91 · `wave/contracts-issues-91-95-139-150` (2026-12-18)
+- [x] **XC-26** `scripts/check-adr-index.py`: validates every `docs/adr/ADR-*.md` has a unique number, a valid Status (Accepted, Superseded, Proposed, Deprecated), a matching `# ADR-<n>` heading, valid relative links and a superseding ADR reference when Superseded, with unit tests in `scripts/test_check_adr_index.py` — wave · T · #215 · closes #215 (2026-12-21)
+- [x] **XC-27** `scripts/audit-bundle.sh`: reproducible audit tar.gz (`--out <dir>`, `--allow-dirty`) with contract sources, `Cargo.lock`, `rust-toolchain.toml`, `vendor/wasm/SHA256SUMS`, audit docs, commit metadata and `SHA256SUMS`, plus `--verify <tarball>` integrity check — wave · M · P8-01 · #216 · closes #216 (2026-12-21)
+- [x] **XC-28** `scripts/bench-compare.py`: reads `budget.toml` `[tier_b]` and prints a deterministic Markdown comparison of the M2 happy, denied/release, silence-pay and metered close lifecycle totals (CPU, read/write bytes, fee stroops), with an optional `--extend-ttl` add-on; unit tests in `scripts/test_bench_compare.py` — wave · M · C-12 · #217 · closes #217 (2026-12-21)
+- [x] **XC-29** `scripts/check-no-unbounded-storage.py`: scans non-test `contracts/pact/src` for non-`Config` `.instance().set(` writes and `panic!(`/`unwrap()`/`expect(`, ignoring comments, literals and `#[cfg(test)]`, with unit tests in `scripts/test_check_no_unbounded_storage.py` — wave · M · ARCH §4 · #218 · closes #218 (2026-12-21)
 
 ## Update log
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | `feat/scripts-audit-guards` (#215, #216, #217, #218) | XC-26, XC-27, XC-28, XC-29 (all new, `[x]`) | Four script contributions in one PR: ADR index validator (`check-adr-index.py`, plus the missing `Superseded by` link in `ADR-002.md`), reproducible audit bundle builder/verifier (`audit-bundle.sh`), lifecycle cost comparison from `budget.toml` `[tier_b]` (`bench-compare.py`, with measured `fee_stroops` added to `[tier_b]`), and the instance-storage / panic static guard (`check-no-unbounded-storage.py`). Unit tests for each Python script; no contract source, workflow, vendor WASM or lockfile changed. Progress 75/81 (93%) → **79/85 (93%)**. |
 | 2026-12-19 | `feat/pact-sign-exit-codes-inspect-cert` (#160, #161, #163, #166) | C-53, C-54, C-55, C-56 (new, `[x]`) | `pact-sign` gets one exit-code table (0/1/2/3) and a global `--json` error envelope for every subcommand, `inspect-cert` (offline leaf, amount and Merkle check of a Studio certificate), `stroops` (exact integer decimal ⇄ stroop conversion) and a README covering every subcommand, kept in sync with `--help` by `tests/readme_sync.rs`. Behaviour change: malformed `verify-merkle` input and a short proof entry now exit 1 instead of 2, and an unreadable `--body-file` exits 3 instead of 1. Tool-only; no contract, `hashing.rs`, workflow, vendor or lockfile change. Progress 71/77 (92%) → **75/81 (93%)**. |
 | 2026-12-18 | `wave/vector-integrity` (#181–184) | C-49, C-50, C-51, C-52 (new, `[x]`) | Added chained receipt, OpenParams XDR, byte order and vendored WASM regression tests. |
 | 2026-12-18 | `wave/contracts-issues-91-95-139-150` (#150, #139, #95, #91) | C-46, C-47, C-48, XC-25 (all new, `[x]`) | Four issues in one branch: `pact-sign sign-delivery`/`verify-delivery` with `delivery.rs` and vector/binary/negative tests (#150, C-46); `test/integration_refund_vault.rs` covering M0 full/partial refund, double-refund, one-stroop-short, unauthorized caller and vault/escrow isolation with the vendored `refund_vault.wasm` and M2 `pact` on one SAC (#139, C-47); `scripts/deploy.sh --dry-run` validates all inputs and prints redacted `stellar` commands with no network call (#95, C-48); `docs/ERRORS.md` maps all 15 codes to names, meanings and entrypoints, checked with grep, and the README links it (#91, XC-25). No core-team path, vendor WASM, workflow or lockfile changed. |
