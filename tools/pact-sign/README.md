@@ -321,3 +321,62 @@ $ pact-sign stroops --from-stroops 1
 $ pact-sign stroops --to-stroops 0.00000001
 pact-sign: decimal amount `0.00000001` has 8 fractional digits; stroops allow at most 7
 ```
+
+### `verify-envelope-hash`
+
+```text
+pact-sign verify-envelope-hash --file <envelope.json> [--expected <64-hex>] [--print-only]
+```
+
+Checks that a downloaded Witness `verdict-v1` envelope hashes to the 32-byte `envelope_hash`
+recorded on-chain. The digest is SHA-256 of the **canonical** envelope JSON: object keys sorted,
+no insignificant whitespace, compact separators. A 1-byte whitespace change (or a key reorder) in
+the raw file therefore does not change the digest; a changed key name or value does. `--file -`
+reads the envelope from stdin. `--expected` is compared case-insensitively and must be exactly 64
+hex characters. `--print-only` prints the computed digest (and still checks `--expected` when
+both are given). On a match it prints `valid` (exit 0); a mismatch exits 2. Exit 1 for malformed
+JSON, an envelope that is not a non-empty JSON object, or a bad `--expected`; exit 3 when the
+file cannot be read.
+
+where `envelope.json` is
+
+```json
+{
+  "version": "verdict-v1",
+  "verdict": "allow",
+  "pact_id": "0101010101010101010101010101010101010101010101010101010101010101",
+  "condition_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+  "envelope_hash": "0303030303030303030303030303030303030303030303030303030303030303",
+  "amount": "7500000",
+  "issued_ledger": 123456,
+  "model": "witness-v1",
+  "uri": "https://example.com/envelope.json"
+}
+```
+
+```console
+$ pact-sign verify-envelope-hash --file envelope.json --print-only
+5fad587dc6ae7071d2f9f378601f4bab5b146568c54a6cd4d44ade095cbb90fd
+$ pact-sign verify-envelope-hash --file envelope.json --expected 5FAD587DC6AE7071D2F9F378601F4BAB5B146568C54A6CD4D44ADE095CBB90FD
+valid
+```
+
+### `diff-vectors`
+
+```text
+pact-sign diff-vectors <dir_a> <dir_b>
+```
+
+Compares every top-level `*.json` file in two vector directories, matching files by name and
+cases by `name` (or `id` when `name` is absent). JSON objects are compared order-independently, so
+a key reorder or whitespace change is not reported as drift. Output lists each differing file,
+removed cases (`- case`), added cases (`+ case`) and changed fields (`~ case` with the old and
+new value); a file present in only one directory is flagged explicitly as `- file only in` or
+`+ file only in`. Exits 0 when identical, 2 when anything differs, 1 for malformed input and 3
+when a directory cannot be read. Non-JSON files (such as `README.md`) are ignored.
+
+```console
+$ pact-sign diff-vectors test-vectors test-vectors
+diff-vectors: test-vectors -> test-vectors
+identical (9 JSON files)
+```

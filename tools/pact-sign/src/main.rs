@@ -13,6 +13,8 @@
 //! flag turns a failure into one `{"ok":false,"code":"...","message":"..."}` line on stderr.
 
 mod delivery;
+mod diff_vectors;
+mod envelope_hash;
 mod error;
 mod inspect_cert;
 mod io;
@@ -101,6 +103,16 @@ pub(crate) const COMMANDS: &[(&str, &str, &str)] = &[
         "stroops",
         "pact-sign stroops (--to-stroops <decimal> | --from-stroops <i128>)",
         "Convert between decimal amounts and i128 stroops exactly",
+    ),
+    (
+        "verify-envelope-hash",
+        "pact-sign verify-envelope-hash --file <envelope.json> [--expected <64-hex>] [--print-only]",
+        "Check the SHA-256 of a canonical verdict-v1 envelope",
+    ),
+    (
+        "diff-vectors",
+        "pact-sign diff-vectors <dir_a> <dir_b>",
+        "Report field-level drift between two test-vector directories",
     ),
 ];
 
@@ -363,6 +375,8 @@ fn run(args: &[String], json: bool) -> Result<(), CliError> {
         "verify-merkle" => merkle::run(rest),
         "inspect-cert" => inspect_cert::run(rest, json),
         "stroops" => stroops::run(rest),
+        "verify-envelope-hash" => envelope_hash::run(rest),
+        "diff-vectors" => diff_vectors::run(rest),
         _ => unreachable!("every name in COMMANDS has an arm above"),
     }
 }
