@@ -12,6 +12,7 @@
 //! input, 2 a cryptographic check failed, 3 a named input could not be read. The global `--json`
 //! flag turns a failure into one `{"ok":false,"code":"...","message":"..."}` line on stderr.
 
+mod condition_hash;
 mod delivery;
 mod error;
 mod inspect_cert;
@@ -41,6 +42,11 @@ pub(crate) const COMMANDS: &[(&str, &str, &str)] = &[
         "pact-id",
         "pact-sign pact-id (<contract> <buyer> <seller> <nonce> <condition_hash> | --stdin)",
         "Compute a pact id exactly as the contract does",
+    ),
+    (
+        "condition-hash",
+        "pact-sign condition-hash (--file <path> | --stdin)",
+        "Compute a condition's canonical-JSON SHA-256 digest",
     ),
     (
         "verdict",
@@ -115,7 +121,8 @@ fn help_text() -> String {
     text.push_str(
         "\nglobal flags:\n  --json           report failures as one JSON object on stderr \
          (inspect-cert also prints its result as JSON)\n  --help, -h       show this help; \
-         `pact-sign <command> --help` shows one command\n\nexit codes: 0 ok, 1 usage or \
+         `pact-sign <command> --help` shows one command\n  --version, -V    print the \
+         version and exit\n\nexit codes: 0 ok, 1 usage or \
          malformed input, 2 cryptographic check failed, 3 input could not be read\n",
     );
     text
@@ -336,6 +343,10 @@ fn run(args: &[String], json: bool) -> Result<(), CliError> {
         print!("{}", help_text());
         return Ok(());
     }
+    if matches!(command, "--version" | "-V") {
+        println!("pact-sign {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     if !COMMANDS.iter().any(|(name, _, _)| *name == command) {
         return Err(CliError::usage(format!(
             "unknown command `{command}`; run `pact-sign --help` for the list"
@@ -348,6 +359,7 @@ fn run(args: &[String], json: bool) -> Result<(), CliError> {
     }
     match command {
         "pact-id" => pact_id(args),
+        "condition-hash" => condition_hash::run(rest),
         "verdict" => verdict(args),
         "usage" => usage(args),
         "pubkey" => {
