@@ -13,6 +13,7 @@ mod edge_multi_pact;
 mod edge_no_admin_funds;
 mod edge_open_deadlines;
 mod edge_open_guards;
+mod edge_partial_amounts;
 mod edge_release_callers;
 mod edge_settle_guards;
 mod edge_silence_boundaries;
@@ -23,9 +24,14 @@ mod events;
 mod fuzz;
 mod integration;
 mod integration_receipt_anchor;
+mod integration_refund_vault;
 mod invariants;
 mod lifecycle;
 mod vectors;
+mod vectors_chained_e2e;
+mod vectors_endianness;
+mod vectors_open_params_xdr;
+mod vectors_vendor_hashes;
 
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
