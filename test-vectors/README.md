@@ -12,6 +12,7 @@ and TypeScript (`@pactwright/core` `vectors.test.ts`) both run these files.
   Signature cases include the signer seed, public key and signature so implementations can
   test signing and verification.
 - Published as a release asset (C-18); the kit pins a release.
+- Nonce edge cases (`contracts/pact/src/test/vectors_nonce_edge.rs`): `nonce = u64_be(sha256(utf8(key))[0..8])` is pinned for the empty string (`16406829232824261652`), a single space (`3938934374763561727`), a 1 KiB `a…a` string (`3376741394271046068`), multi-byte UTF-8 `é`, `日本語` and `🚀`, and a key whose digest starts with a byte ≥ `0x80` so the nonce has the high bit set (`>= 2^63`). The nonce is always an unsigned big-endian `u64`; non-UTF-8 keys are hashed as raw bytes, never lossily converted.
 - Behaviour, not only hashes: `release_rule.json` records what the contract's `release` answers for each
   state, metering, silence policy and a ledger either side of each deadline. It is produced by calling
   the contract in a test environment, so a copy of the rule (Studio's `lib/release.ts`) can be checked

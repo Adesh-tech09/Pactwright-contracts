@@ -12,6 +12,7 @@
 //! input, 2 a cryptographic check failed, 3 a named input could not be read. The global `--json`
 //! flag turns a failure into one `{"ok":false,"code":"...","message":"..."}` line on stderr.
 
+mod build_merkle;
 mod delivery;
 mod error;
 mod inspect_cert;
@@ -91,6 +92,11 @@ pub(crate) const COMMANDS: &[(&str, &str, &str)] = &[
         "verify-merkle",
         "pact-sign verify-merkle (--leaf <hex> --root <hex> --proof <json|path> | --certificate <path|->) [--verbose]",
         "Check a sorted-pair SHA-256 Merkle inclusion proof",
+    ),
+    (
+        "build-merkle",
+        "pact-sign build-merkle --leaves <file>",
+        "Build a Merkle root and inclusion proofs for 64-hex leaf hashes",
     ),
     (
         "inspect-cert",
@@ -361,6 +367,7 @@ fn run(args: &[String], json: bool) -> Result<(), CliError> {
         "verify-delivery" => valid(delivery::run_verify(rest)),
         "verify-vectors" => verify_vectors::run(rest),
         "verify-merkle" => merkle::run(rest),
+        "build-merkle" => build_merkle::run(rest),
         "inspect-cert" => inspect_cert::run(rest, json),
         "stroops" => stroops::run(rest),
         _ => unreachable!("every name in COMMANDS has an arm above"),
