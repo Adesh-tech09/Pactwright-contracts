@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify that pact.wasm exists, starts with the WASM magic header and fits
-# below a configurable byte ceiling (default 60 KiB). ROADMAP XC-29 (issue #210).
+# below a configurable byte ceiling (default 60 KiB). ROADMAP XC-33 (issue #210).
 #
 #   scripts/check-wasm-size.sh [--wasm PATH] [--max-bytes BYTES]
 set -euo pipefail

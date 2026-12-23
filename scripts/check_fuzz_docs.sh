@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify every fuzz target named in fuzz/README.md exists in the test sources.
-# ROADMAP XC-26 (issue #207).
+# ROADMAP XC-30 (issue #207).
 #
 #   scripts/check_fuzz_docs.sh [README] [TESTS_DIR]
 set -euo pipefail

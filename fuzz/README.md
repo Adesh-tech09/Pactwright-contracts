@@ -43,7 +43,7 @@ cargo bolero test --package pactwright-pact test::fuzz::fuzz_usage_voucher_binds
 ```
 
 `scripts/check_fuzz_docs.sh` fails if a target named in this file is missing from
-`contracts/pact/src/test/` (ROADMAP XC-26).
+`contracts/pact/src/test/` (ROADMAP XC-30).
 
 ## Crash-seed triage
 
