@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-23 |
-| Progress | **96 / 102 tasks (94%)** |
+| Progress | **97 / 103 tasks (94%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -20,7 +20,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Foundations (this repo) | 9 | 9 | 100% |
 | Phase 1 — Contracts MVP | 69 | 69 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
-| Cross-cutting (this repo) | 17 | 17 | 100% |
+| Cross-cutting (this repo) | 18 | 18 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
 | Phase 9 — v2 | 1 | 0 | 0% |
 
@@ -155,11 +155,13 @@ Ongoing work whose issues live in this repo.
 - [x] **XC-31** `scripts/budget-diff.py`: compare measured metrics JSON against `budget.toml` ceilings, emit a Markdown table with baseline, measured, % delta and PASS/WARN/FAIL, and fail closed on over-ceiling or missing entrypoints, with tests in `scripts/test_budget_diff.py` — wave · M · C-12 · #208 · `feat/scripts-tooling-207-210` (2026-12-21)
 - [x] **XC-32** `scripts/fee-ratio-check.py`: read settle fee stroops from `budget.toml`, show USD cost at $0.10/$0.25/$0.50/$1.00 XLM scenarios with `Decimal`, and exit non-zero when settle exceeds 0.5% of $1.00 at `--xlm-usd`, with tests in `scripts/test_fee_ratio_check.py` — wave · M · C-12 · #209 · `feat/scripts-tooling-207-210` (2026-12-21)
 - [x] **XC-33** `scripts/check-wasm-size.sh`: check the WASM exists, starts with the WASM magic header and stays within a configurable byte ceiling (default 60 KiB), print size, ceiling and headroom in bytes and %, with failure-mode tests in `scripts/test_check_wasm_size.py` — wave · T · C-17 · #210 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-34** `docs/HASHING_SPEC.md`: byte-level layout of every file in `test-vectors/` (concatenation order, endianness, `ScVal` tags, the `i128` `{ hi, lo }` encoding, domain prefixes and why `pactwright-receipt-v1` has no colon), linked from `test-vectors/README.md` and kept in sync by `contracts/pact/src/test/vectors_spec_sync.rs` — wave · M · C-03 · #187 · `wave/pact-187-hashing-spec` (2026-12-20)
 
 ## Update log
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `wave/pact-187-hashing-spec` (#252; #187) | XC-34 (new, `[x]`) | `docs/HASHING_SPEC.md` gives the byte-level recipe for every file in `test-vectors/` so any Rust, TypeScript, Python or Go implementation can reproduce them without reading the contract: conventions, the `ScVal` encoding used (bytes, symbol padding, `SCV_U32`, the `i128` `Int128Parts` `{ hi: i64, lo: u64 }` layout, address forms with the account `AccountId` key-type word, `SCV_MAP` structs with the present flag and lexicographic field order), then one section per vector. `test-vectors/README.md` links the spec and `contracts/pact/src/test/vectors_spec_sync.rs` (wired in `test/mod.rs`) fails when a `.json` vector file is not named in the spec, when the vector list is empty, or when the README loses the link. No contract, `hashing.rs`, workflow, vendor or lockfile change; the WASM is untouched. Progress 96/102 (94%) → **97/103 (94%)**. |
 | 2026-12-23 | `test/fuzz-adversarial-harnesses` (#287; #195, #196, #197, #198) | C-66, C-67, C-68, C-69 (new, `[x]`) | Four test-only bolero harnesses, each registered in `test/mod.rs` and listed in `fuzz/README.md`: `fuzz_id_derivation.rs` (nonce and `pact_id` determinism and distinctness, repeat `open` fails closed), `fuzz_verdict_sig.rs` (random signatures and single-bit mutations rejected by `record_verdict`), `fuzz_meter_sig.rs` (the same for `close_meter` vouchers) and `fuzz_terminal_absorbing.rs` (every terminal path stays byte-identical under random calls and ledger jumps). No contract, hashing, workflow, lockfile or core-team path changed. Progress 92/98 (94%) → **96/102 (94%)**, Phase 1 65 → 69. |
 | 2026-12-23 | `test/fuzz-escrow-pool-191` (#286) | C-65 (new, `[x]`) | Added `contracts/pact/src/test/fuzz_escrow_pool.rs` (wired in `test/mod.rs`) with bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes (verdict allow/deny/expire, silence refund/pay, metered close/expire), shuffled and interleaved settlement orders, and injected failed calls (duplicate open, premature release/settle, invalid verdict/signature/over-cap, cross-pact replay, invalid usage vouchers, post-terminal calls). Asserts `token.balance(pact_contract) == sum(active_pact.cap)` and full supply conservation after every single operation, and strictly `0` when all pacts reach terminal state. Test-only; no core-team path, workflow, vendor WASM, or lockfile changed. Progress 91/97 (94%) → **92/98 (94%)**. |
 | 2026-12-21 | `feat/scripts-tooling-207-210` (#207, #208, #209, #210) | XC-30, XC-31, XC-32, XC-33 (new, `[x]`) | Four script-and-docs issues in one branch: expanded `fuzz/README.md` with the invariant 1–8 to target map, local Bolero commands and crash-seed triage, checked by `scripts/check_fuzz_docs.sh` (#207, XC-30); added `scripts/budget-diff.py` comparing measured JSON against `budget.toml` ceilings with Markdown output and hard failure on missing entrypoints or over-ceiling values (#208, XC-31); added `scripts/fee-ratio-check.py` using `Decimal` to show settle fee USD cost at four XLM price scenarios and fail when settle exceeds 0.5% of $1.00 at the reference price, plus `[fees_stroops]` in `budget.toml` (#209, XC-32); added `scripts/check-wasm-size.sh` for WASM magic and 60 KiB ceiling with headroom output (#210, XC-33). Tests in `scripts/test_*.py` cover positive, boundary and negative cases. No contract source, core-team path, vendor WASM, workflow or lockfile changed. Progress 87/93 (93%) → **91/97 (94%)**. |

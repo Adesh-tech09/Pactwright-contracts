@@ -39,6 +39,7 @@ mod vectors_endianness;
 mod vectors_merkle_sizes;
 mod vectors_open_params_xdr;
 mod vectors_receipt_leaf_edge;
+mod vectors_spec_sync;
 mod vectors_usage_edge;
 mod vectors_vendor_hashes;
 
