@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/check-error-codes.py (ROADMAP XC-29, issue #214)."""
+"""Unit tests for scripts/check-error-codes.py (ROADMAP XC-39, issue #214)."""
 
 import importlib.util
 import subprocess

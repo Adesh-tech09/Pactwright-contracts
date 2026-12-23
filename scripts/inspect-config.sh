@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inspect the live `pact` contract Config read-only. ROADMAP XC-26 (issue #211).
+# Inspect the live `pact` contract Config read-only. ROADMAP XC-36 (issue #211).
 #
 #   scripts/inspect-config.sh --network testnet|pubnet [--check-env] [--dry-run]
 #

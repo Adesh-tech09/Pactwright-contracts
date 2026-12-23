@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the pact contract ABI as a deterministic Markdown table.
 
-ROADMAP XC-28 (issue #213). Scans `#[contractimpl]` blocks in
+ROADMAP XC-38 (issue #213). Scans `#[contractimpl]` blocks in
 `contracts/pact/src/lib.rs` and prints one row per `pub fn` entrypoint:
 entrypoint name, arguments, and return type.
 

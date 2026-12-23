@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check Soroban contract error codes in contracts/pact/src/errors.rs.
 
-ROADMAP XC-29 (issue #214). The numeric codes of `#[contracterror]` are public ABI:
+ROADMAP XC-39 (issue #214). The numeric codes of `#[contracterror]` are public ABI:
 clients see `Error(Contract, #n)`. This script verifies that:
 
   * the enum is declared with `#[repr(u32)]`,

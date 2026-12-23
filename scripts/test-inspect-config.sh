@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Offline tests for scripts/inspect-config.sh (ROADMAP XC-26, issue #211).
+# Offline tests for scripts/inspect-config.sh (ROADMAP XC-36, issue #211).
 # Uses a stubbed stellar CLI for the --check-env paths and a temporary deployments dir.
 set -euo pipefail
 cd "$(dirname "$0")/.."

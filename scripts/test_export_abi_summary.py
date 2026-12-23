@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/export-abi-summary.py (ROADMAP XC-28, issue #213)."""
+"""Unit tests for scripts/export-abi-summary.py (ROADMAP XC-38, issue #213)."""
 
 import importlib.util
 import subprocess

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate deployments/*.env against DEPLOYMENTS.md. ROADMAP XC-27 (issue #212).
+"""Validate deployments/*.env against DEPLOYMENTS.md. ROADMAP XC-37 (issue #212).
 
 Checks that:
   * every non-empty contract ID is a valid Stellar StrKey (C... 56 chars),

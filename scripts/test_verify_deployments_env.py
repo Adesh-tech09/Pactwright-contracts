@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/verify-deployments-env.py (ROADMAP XC-27, issue #212)."""
+"""Unit tests for scripts/verify-deployments-env.py (ROADMAP XC-37, issue #212)."""
 
 import importlib.util
 import subprocess
