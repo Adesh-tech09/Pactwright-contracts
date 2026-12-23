@@ -29,7 +29,8 @@ fn nonce_edge_vectors_match_pinned_values() {
     for (key, expected) in cases {
         let actual = nonce(&env, key);
         assert_eq!(
-            actual, expected,
+            actual,
+            expected,
             "nonce mismatch for key bytes {:?}",
             key.as_bytes()
         );
@@ -47,7 +48,10 @@ fn nonce_uses_unsigned_big_endian_first_eight_bytes() {
         .to_array();
     let first = digest[..8].to_vec();
     let actual = nonce(&env, key);
-    assert_eq!(actual, u64::from_be_bytes(first.clone().try_into().unwrap()));
+    assert_eq!(
+        actual,
+        u64::from_be_bytes(first.clone().try_into().unwrap())
+    );
     assert!(
         actual >= (1u64 << 63),
         "msb-0 must pin a nonce with the high bit set"
@@ -57,9 +61,9 @@ fn nonce_uses_unsigned_big_endian_first_eight_bytes() {
     let mut reversed = first;
     reversed.reverse();
     assert_ne!(actual, u64::from_be_bytes(reversed.try_into().unwrap()));
-    // Unsigned interpretation: the value is not sign-extended from a negative i64.
-    assert_eq!(actual as i128, actual as u64 as i128);
-    assert!(actual as i128 > 0);
+    // Unsigned interpretation: the same bits are negative as an i64.
+    assert!((actual as i64) < 0);
+    assert!(actual > i64::MAX as u64);
 }
 
 #[test]

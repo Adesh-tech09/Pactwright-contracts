@@ -28,7 +28,9 @@ pub struct LeafProof {
 /// folds back to `root`.
 pub fn build_proofs(leaves: &[[u8; 32]]) -> Result<([u8; 32], Vec<LeafProof>), String> {
     if leaves.is_empty() {
-        return Err("cannot build a Merkle tree with no leaves (0 leaves; minimum is 1)".to_string());
+        return Err(
+            "cannot build a Merkle tree with no leaves (0 leaves; minimum is 1)".to_string(),
+        );
     }
     if leaves.len() > MAX_LEAVES {
         return Err(format!(
@@ -45,8 +47,7 @@ pub fn build_proofs(leaves: &[[u8; 32]]) -> Result<([u8; 32], Vec<LeafProof>), S
         .map(|(i, leaf)| (vec![i], *leaf))
         .collect();
     while level.len() > 1 {
-        let mut next: Vec<(Vec<usize>, [u8; 32])> =
-            Vec::with_capacity(level.len().div_ceil(2));
+        let mut next: Vec<(Vec<usize>, [u8; 32])> = Vec::with_capacity(level.len().div_ceil(2));
         let mut i = 0;
         while i < level.len() {
             if i + 1 < level.len() {
@@ -71,10 +72,7 @@ pub fn build_proofs(leaves: &[[u8; 32]]) -> Result<([u8; 32], Vec<LeafProof>), S
     let proofs = leaves
         .iter()
         .zip(proofs)
-        .map(|(leaf, proof)| LeafProof {
-            leaf: *leaf,
-            proof,
-        })
+        .map(|(leaf, proof)| LeafProof { leaf: *leaf, proof })
         .collect();
     Ok((root, proofs))
 }

@@ -50,8 +50,7 @@ fn pact_id_covers_all_buyer_seller_address_combinations() {
     for (name, buyer, seller, buyer_bytes, seller_bytes) in combos {
         for nonce in [0u64, u64::MAX] {
             let cond = condition(&env, 0x11);
-            let preimage =
-                hashing::pact_id_preimage(&env, &contract, buyer, seller, nonce, &cond);
+            let preimage = hashing::pact_id_preimage(&env, &contract, buyer, seller, nonce, &cond);
             let id = hashing::pact_id(&env, &contract, buyer, seller, nonce, &cond);
             let expected_len = address_xdr_len(&contract, &env)
                 + address_xdr_len(buyer, &env)
@@ -95,7 +94,10 @@ fn pact_id_is_order_sensitive_for_accounts_and_contracts() {
     for (left, right) in [(&a, &b), (&ca, &cb)] {
         let forward = hashing::pact_id(&env, &contract, left, right, 0, &cond);
         let reverse = hashing::pact_id(&env, &contract, right, left, 0, &cond);
-        assert_ne!(forward, reverse, "pact_id must depend on buyer/seller order");
+        assert_ne!(
+            forward, reverse,
+            "pact_id must depend on buyer/seller order"
+        );
         assert_eq!(forward, forward.clone());
     }
 }

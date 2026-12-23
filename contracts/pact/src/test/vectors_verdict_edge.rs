@@ -13,12 +13,7 @@ use soroban_sdk::{xdr::ToXdr, BytesN, Env};
 use crate::test::signing_key;
 use crate::{hashing, Verdict, VerdictAttestation};
 
-fn attestation(
-    env: &Env,
-    verdict: Verdict,
-    amount: i128,
-    envelope_fill: u8,
-) -> VerdictAttestation {
+fn attestation(env: &Env, verdict: Verdict, amount: i128, envelope_fill: u8) -> VerdictAttestation {
     VerdictAttestation {
         pact_id: BytesN::from_array(env, &[0x01; 32]),
         condition_hash: BytesN::from_array(env, &[0x02; 32]),
@@ -146,7 +141,8 @@ fn changed_amount_verdict_or_signature_fails_verification() {
 
     // A signature made by another key does not verify for the correct digest.
     let other = signing_key(9);
-    let wrong_sig = ed25519_dalek::Signature::from_bytes(&other.sign(&digest.to_array()).to_bytes());
+    let wrong_sig =
+        ed25519_dalek::Signature::from_bytes(&other.sign(&digest.to_array()).to_bytes());
     assert!(key
         .verifying_key()
         .verify(&digest.to_array(), &wrong_sig)

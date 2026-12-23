@@ -125,7 +125,10 @@ fn duplicate_leaves_are_deterministic_and_verify() {
     fs::remove_file(&path).unwrap();
 
     let json = parse_stdout(&first);
-    assert_eq!(first.stdout, second.stdout, "duplicate leaves must be deterministic");
+    assert_eq!(
+        first.stdout, second.stdout,
+        "duplicate leaves must be deterministic"
+    );
     assert_eq!(json["count"].as_u64(), Some(3));
     let root = json["root"].as_str().unwrap();
     let proofs = json["proofs"].as_array().unwrap();
