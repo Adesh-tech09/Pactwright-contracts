@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 |
-| Progress | **91 / 97 tasks (94%)** |
+| Last updated | 2026-12-23 |
+| Progress | **92 / 98 tasks (94%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -18,7 +18,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Section | Tasks | Done | % |
 |---|---|---|---|
 | Foundations (this repo) | 9 | 9 | 100% |
-| Phase 1 — Contracts MVP | 64 | 64 | 100% |
+| Phase 1 — Contracts MVP | 65 | 65 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
 | Cross-cutting (this repo) | 17 | 17 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
@@ -106,6 +106,7 @@ The `pact` escrow contract on testnet, tested and cost-bounded.
 - [x] **C-62** `scripts/verify-bindings-fresh.sh`: generate TypeScript bindings into a temp dir, diff against `dist/bindings` or validate syntax, graceful message when `stellar` CLI is missing; offline tests in `scripts/test-verify-bindings-fresh.sh` and usage in `scripts/README.md` — wave · M · C-17 · #220 (2026-12-21)
 - [x] **C-63** `scripts/rent-estimator.py`: ledger counts at ~5 s/ledger and rent stroops for configurable entry bytes, TTL windows and `GRACE_LEDGERS` using `Decimal` and integer arithmetic; unit and CLI tests in `scripts/test_rent_estimator.py` — wave · M · P8-06 · #221 (2026-12-21)
 - [x] **C-64** `scripts/check-notice-credits.py`: case-insensitive check that `NOTICE` credits all 7 source projects and their license attributions; unit and CLI tests in `scripts/test_check_notice_credits.py` — wave · T · XC-08 · #222 (2026-12-21)
+- [x] **C-65** `test/fuzz_escrow_pool.rs`: bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes, settlement orders and injected failed calls, asserting `token.balance(pact_contract) == sum(active_pact.cap)` after every operation and `0` when all pacts are terminal — wave · H · C-11, C-16 · ARCH §4.5 inv. 3 · #191 (2026-12-20)
 
 ## Phase 7 — v1
 
@@ -155,6 +156,7 @@ Ongoing work whose issues live in this repo.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `test/fuzz-escrow-pool-191` (#286) | C-65 (new, `[x]`) | Added `contracts/pact/src/test/fuzz_escrow_pool.rs` (wired in `test/mod.rs`) with bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes (verdict allow/deny/expire, silence refund/pay, metered close/expire), shuffled and interleaved settlement orders, and injected failed calls (duplicate open, premature release/settle, invalid verdict/signature/over-cap, cross-pact replay, invalid usage vouchers, post-terminal calls). Asserts `token.balance(pact_contract) == sum(active_pact.cap)` and full supply conservation after every single operation, and strictly `0` when all pacts reach terminal state. Test-only; no core-team path, workflow, vendor WASM, or lockfile changed. Progress 91/97 (94%) → **92/98 (94%)**. |
 | 2026-12-21 | `feat/scripts-tooling-207-210` (#207, #208, #209, #210) | XC-30, XC-31, XC-32, XC-33 (new, `[x]`) | Four script-and-docs issues in one branch: expanded `fuzz/README.md` with the invariant 1–8 to target map, local Bolero commands and crash-seed triage, checked by `scripts/check_fuzz_docs.sh` (#207, XC-30); added `scripts/budget-diff.py` comparing measured JSON against `budget.toml` ceilings with Markdown output and hard failure on missing entrypoints or over-ceiling values (#208, XC-31); added `scripts/fee-ratio-check.py` using `Decimal` to show settle fee USD cost at four XLM price scenarios and fail when settle exceeds 0.5% of $1.00 at the reference price, plus `[fees_stroops]` in `budget.toml` (#209, XC-32); added `scripts/check-wasm-size.sh` for WASM magic and 60 KiB ceiling with headroom output (#210, XC-33). Tests in `scripts/test_*.py` cover positive, boundary and negative cases. No contract source, core-team path, vendor WASM, workflow or lockfile changed. Progress 87/93 (93%) → **91/97 (94%)**. |
 | 2026-12-22 | dependabot #241 | — | Cargo minor/patch group: serde_json 1.0.157 and stellar-strkey 1.0.1 in `Cargo.lock`. Progress unchanged, 87/93. |
 | 2026-12-22 | dependabot #233 | — | GitHub Actions group: upload-artifact v7.0.2, github/codeql-action v4.39.6, ossf/scorecard-action v2.6.0 and the Tollcraft cost-linter pin. Progress unchanged, 87/93. |
