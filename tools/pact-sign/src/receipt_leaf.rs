@@ -10,17 +10,14 @@
 //! The leaf is `sha256("pactwright-receipt-v1" || pact_id || transition_u32 || to_seller_i128 ||
 //! to_buyer_i128 || (envelope_hash or 32 zero bytes) || ledger_u32)`, computed by
 //! `pactwright_pact::hashing::receipt_leaf`. `--input` takes the `input` object of a
-//! `test-vectors/receipt_leaf.json` case (or the whole case). Invalid input exits 1.
+//! `test-vectors/receipt_leaf.json` case (or the whole case). Invalid input exits 1 and an
+//! unreadable `--input @file` exits 3.
 
 use pactwright_pact::hashing;
 use serde_json::{json, Value};
 use soroban_sdk::{BytesN, Env};
 
-use crate::{flags::Flags, hex, parse_hex32};
-
-const USAGE: &str = "usage: pact-sign compute-receipt-leaf (--pact-id <hex> --transition \
-paid|settled|released|refunded --to-seller <stroops> --to-buyer <stroops> [--envelope-hash <hex>] \
---ledger <u32> | --input <json|@file>) [--json]";
+use crate::{error::CliError, flags::Flags, hex, parse_hex32};
 
 const FIELD_FLAGS: [&str; 6] = [
     "--pact-id",
@@ -48,19 +45,17 @@ struct Leaf {
     ledger: u32,
 }
 
-pub fn run(args: &[String]) -> Result<(), String> {
-    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!("{USAGE}");
-        return Ok(());
-    }
+pub fn run(args: &[String], json: bool) -> Result<(), CliError> {
     let mut value_flags = FIELD_FLAGS.to_vec();
     value_flags.push("--input");
-    let flags = Flags::parse(args, &value_flags, &["--json"])?;
+    let flags = Flags::parse(args, &value_flags, &[])?;
 
     let leaf = match flags.get("--input") {
         Some(input) => {
             if let Some(flag) = FIELD_FLAGS.iter().find(|flag| flags.get(flag).is_some()) {
-                return Err(format!("--input cannot be combined with {flag}"));
+                return Err(CliError::usage(format!(
+                    "--input cannot be combined with {flag}"
+                )));
             }
             from_json(&load(input)?)?
         }
@@ -80,7 +75,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     )
     .to_array();
 
-    if flags.has("--json") {
+    if json {
         let output = json!({
             "pact_id": hex(&leaf.pact_id),
             "transition": leaf.transition.0,
@@ -147,13 +142,14 @@ fn from_json(root: &Value) -> Result<Leaf, String> {
     })
 }
 
-fn load(input: &str) -> Result<Value, String> {
+fn load(input: &str) -> Result<Value, CliError> {
     let text = match input.trim().strip_prefix('@') {
         Some(path) => std::fs::read_to_string(path)
-            .map_err(|error| format!("--input: cannot read {path}: {error}"))?,
+            .map_err(|error| CliError::io(format!("--input: cannot read {path}: {error}")))?,
         None => input.to_string(),
     };
-    serde_json::from_str(&text).map_err(|error| format!("--input: invalid JSON: {error}"))
+    serde_json::from_str(&text)
+        .map_err(|error| CliError::usage(format!("--input: invalid JSON: {error}")))
 }
 
 /// A transition by name (`paid`, `settled`, `released`, `refunded`, any case) or code (1-4).

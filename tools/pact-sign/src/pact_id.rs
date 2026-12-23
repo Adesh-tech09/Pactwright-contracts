@@ -16,16 +16,9 @@ use serde_json::json;
 use soroban_sdk::{xdr::ToXdr, Address, Bytes, BytesN, Env};
 use stellar_strkey::Strkey;
 
-use crate::{flags::Flags, hex, parse_hex32};
+use crate::{error::CliError, flags::Flags, hex, parse_hex32};
 
-const USAGE: &str = "usage: pact-sign compute-pact-id --contract <C...> --buyer <G...|C...> \
---seller <G...|C...> (--idempotency-key <text> | --nonce <u64>) --condition-hash <hex> [--json]";
-
-pub fn run(args: &[String]) -> Result<(), String> {
-    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!("{USAGE}");
-        return Ok(());
-    }
+pub fn run(args: &[String], json: bool) -> Result<(), CliError> {
     let flags = Flags::parse(
         args,
         &[
@@ -36,7 +29,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--nonce",
             "--condition-hash",
         ],
-        &["--json"],
+        &[],
     )?;
 
     let contract = address(&flags, "--contract", false)?;
@@ -53,9 +46,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
         (None, Some(text)) => parse_nonce(text)?,
         (Some(_), Some(_)) => {
-            return Err("give either --idempotency-key or --nonce, not both".to_string())
+            return Err("give either --idempotency-key or --nonce, not both".into())
         }
-        (None, None) => return Err("missing --idempotency-key or --nonce".to_string()),
+        (None, None) => return Err("missing --idempotency-key or --nonce".into()),
     };
 
     let contract_address = Address::from_str(&env, &contract);
@@ -79,7 +72,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         &condition,
     );
 
-    if flags.has("--json") {
+    if json {
         let output = json!({
             "contract": contract,
             "buyer": buyer,

@@ -294,6 +294,12 @@ fn input_modes_and_flags_fail_closed() {
         &["--input", "{}", "--ledger", "1"],
         "cannot be combined with --ledger",
     );
-    refused(&["--input", "@/nonexistent/receipt.json"], "cannot read");
+    let output = run(&[
+        "compute-receipt-leaf",
+        "--input",
+        "@/nonexistent/receipt.json",
+    ]);
+    assert_exit(&output, 3, "unreadable input");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("cannot read"));
     refused(&["--amount", "1"], "unknown flag --amount");
 }

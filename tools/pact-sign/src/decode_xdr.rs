@@ -11,7 +11,7 @@
 //! with the map tag `00000011`, whose base64 form (`AAAAEQ`) is never pure hex.
 //!
 //! The bytes are parsed as an `ScVal` with the XDR library, which rejects truncated input and
-//! trailing bytes, then converted to the contract type. Any failure exits 1. Hashes and keys
+//! trailing bytes, then converted to the contract type. Bad input exits 1 and an unreadable `--file` exits 3. Hashes and keys
 //! print as lowercase hex, stroop amounts and nonces as decimal strings, addresses as StrKeys.
 
 use pactwright_pact::{Metering, OpenParams, Silence, UsageVoucher, Verdict, VerdictAttestation};
@@ -21,24 +21,17 @@ use soroban_sdk::{
     Address, BytesN, Env, TryFromVal, Val,
 };
 
-use crate::{flags::Flags, hex, verify_common::decode_hex};
+use crate::{error::CliError, flags::Flags, hex, verify_common::decode_hex};
 
-const USAGE: &str = "usage: pact-sign decode-xdr --type verdict|usage|open-params \
-(--xdr <base64|hex> | --file <path>) [--encoding auto|hex|base64]";
-
-pub fn run(args: &[String]) -> Result<(), String> {
-    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!("{USAGE}");
-        return Ok(());
-    }
+pub fn run(args: &[String]) -> Result<(), CliError> {
     let flags = Flags::parse(args, &["--type", "--xdr", "--file", "--encoding"], &[])?;
     let kind = flags.required("--type")?;
     let text = match (flags.get("--xdr"), flags.get("--file")) {
         (Some(text), None) => text.to_string(),
         (None, Some(path)) => std::fs::read_to_string(path)
-            .map_err(|error| format!("--file: cannot read {path}: {error}"))?,
-        (Some(_), Some(_)) => return Err("give either --xdr or --file, not both".to_string()),
-        (None, None) => return Err("missing --xdr or --file".to_string()),
+            .map_err(|error| CliError::io(format!("--file: cannot read {path}: {error}")))?,
+        (Some(_), Some(_)) => return Err("give either --xdr or --file, not both".into()),
+        (None, None) => return Err("missing --xdr or --file".into()),
     };
     let raw = decode_input(&text, flags.get("--encoding").unwrap_or("auto"))?;
     let scval = ScVal::from_xdr(&raw, Limits::none())
@@ -52,9 +45,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "usage" => usage_json(&env, &val)?,
         "open-params" => open_params_json(&env, &val)?,
         other => {
-            return Err(format!(
+            return Err(CliError::usage(format!(
                 "--type: expected verdict, usage or open-params, got {other:?}"
-            ))
+            )))
         }
     };
     let text = serde_json::to_string_pretty(&output)

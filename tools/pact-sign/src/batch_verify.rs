@@ -21,7 +21,7 @@
 //! number and checking carries on. Blank lines are skipped and not counted.
 //!
 //! Exit codes: 0 when every record verifies, 2 when at least one does not (the summary is still
-//! printed), 1 when the command itself cannot run (bad flags, unreadable file).
+//! printed), 1 for bad flags, 3 when the input cannot be read.
 
 use std::{
     fs::File,
@@ -33,13 +33,12 @@ use serde_json::json;
 use soroban_sdk::Env;
 
 use crate::{
+    error::CliError,
     flags::Flags,
-    verify_common::{parse_json, verify_ed25519, Json, VerifyError},
+    verify_common::{parse_json, verify_ed25519, Json},
     verify_usage::parse_voucher,
     verify_verdict::parse_attestation,
 };
-
-const USAGE: &str = "usage: pact-sign batch-verify --kind verdict|usage --input <file|->";
 
 /// Longest accepted record, matching the 1 MiB stdin cap of the signing commands.
 pub const MAX_LINE_BYTES: usize = 1024 * 1024;
@@ -50,24 +49,24 @@ enum Kind {
     Usage,
 }
 
-/// Runs the command. `Ok(true)` means every record verified.
-pub fn run(args: &[String]) -> Result<bool, String> {
-    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!("{USAGE}");
-        return Ok(true);
-    }
+/// Runs the command. A record that does not verify is a `Verify` error after the summary.
+pub fn run(args: &[String]) -> Result<(), CliError> {
     let flags = Flags::parse(args, &["--kind", "--input"], &[])?;
     let kind = match flags.required("--kind")? {
         "verdict" => Kind::Verdict,
         "usage" => Kind::Usage,
-        other => return Err(format!("--kind: expected verdict or usage, got {other:?}")),
+        other => {
+            return Err(CliError::usage(format!(
+                "--kind: expected verdict or usage, got {other:?}"
+            )))
+        }
     };
     let input = flags.required("--input")?;
     let reader: Box<dyn BufRead> = if input == "-" {
         Box::new(BufReader::new(io::stdin().lock()))
     } else {
-        let file =
-            File::open(input).map_err(|error| format!("--input: cannot open {input}: {error}"))?;
+        let file = File::open(input)
+            .map_err(|error| CliError::io(format!("--input: cannot open {input}: {error}")))?;
         Box::new(BufReader::new(file))
     };
 
@@ -90,7 +89,15 @@ pub fn run(args: &[String]) -> Result<bool, String> {
     let text = serde_json::to_string_pretty(&output)
         .map_err(|error| format!("could not encode JSON: {error}"))?;
     println!("{text}");
-    Ok(summary.failures.is_empty())
+    if summary.failures.is_empty() {
+        Ok(())
+    } else {
+        Err(CliError::verify(format!(
+            "{} of {} records did not verify",
+            summary.failures.len(),
+            summary.total
+        )))
+    }
 }
 
 struct Summary {
@@ -99,7 +106,7 @@ struct Summary {
     failures: Vec<(usize, String)>,
 }
 
-fn verify_stream(mut reader: Box<dyn BufRead>, kind: Kind) -> Result<Summary, String> {
+fn verify_stream(mut reader: Box<dyn BufRead>, kind: Kind) -> Result<Summary, CliError> {
     let env = Env::default();
     let mut summary = Summary {
         total: 0,
@@ -113,15 +120,22 @@ fn verify_stream(mut reader: Box<dyn BufRead>, kind: Kind) -> Result<Summary, St
         let read = (&mut reader)
             .take(MAX_LINE_BYTES as u64 + 1)
             .read_until(b'\n', &mut buffer)
-            .map_err(|error| format!("--input: read error after line {line_number}: {error}"))?;
+            .map_err(|error| {
+                CliError::io(format!(
+                    "--input: read error after line {line_number}: {error}"
+                ))
+            })?;
         if read == 0 {
             break;
         }
         line_number += 1;
         if buffer.len() > MAX_LINE_BYTES && buffer.last() != Some(&b'\n') {
             // Drain the rest of the oversized line without holding it.
-            skip_line(&mut reader)
-                .map_err(|error| format!("--input: read error on line {line_number}: {error}"))?;
+            skip_line(&mut reader).map_err(|error| {
+                CliError::io(format!(
+                    "--input: read error on line {line_number}: {error}"
+                ))
+            })?;
             summary.total += 1;
             summary.failures.push((
                 line_number,
@@ -198,9 +212,9 @@ fn field<'a>(record: &'a Json, keys: &[&str], label: &str) -> Result<&'a str, St
         .ok_or_else(|| format!("malformed: missing field {label:?}"))
 }
 
-fn describe(error: VerifyError) -> String {
+fn describe(error: CliError) -> String {
     match error {
-        VerifyError::Malformed(message) => format!("malformed: {message}"),
-        VerifyError::Mismatch(message) => format!("invalid signature: {message}"),
+        CliError::Usage(message) | CliError::Io(message) => format!("malformed: {message}"),
+        CliError::Verify(message) => format!("invalid signature: {message}"),
     }
 }

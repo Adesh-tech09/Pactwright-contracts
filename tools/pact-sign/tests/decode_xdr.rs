@@ -315,10 +315,15 @@ fn malformed_text_and_flags_fail_closed() {
         &["--type", "usage", "--xdr", "00", "--file", "x"],
         "not both",
     );
-    refused(
-        &["--type", "usage", "--file", "/nonexistent/xdr.txt"],
-        "cannot read",
-    );
+    let output = run(&[
+        "decode-xdr",
+        "--type",
+        "usage",
+        "--file",
+        "/nonexistent/xdr.txt",
+    ]);
+    assert_exit(&output, 3, "unreadable file");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("cannot read"));
 }
 
 #[test]

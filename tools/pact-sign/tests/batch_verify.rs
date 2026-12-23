@@ -221,7 +221,7 @@ fn stdin_can_be_the_input() {
 }
 
 #[test]
-fn command_errors_exit_one_without_a_summary() {
+fn command_errors_print_no_summary() {
     for (args, needle) in [
         (vec!["batch-verify", "--input", "x"], "missing --kind"),
         (
@@ -252,7 +252,8 @@ fn command_errors_exit_one_without_a_summary() {
         ),
     ] {
         let output = run(&args);
-        assert_exit(&output, 1, &format!("{args:?}"));
+        let expected = if needle == "cannot open" { 3 } else { 1 };
+        assert_exit(&output, expected, &format!("{args:?}"));
         assert!(output.stdout.is_empty(), "{args:?}");
         assert!(
             String::from_utf8_lossy(&output.stderr).contains(needle),
