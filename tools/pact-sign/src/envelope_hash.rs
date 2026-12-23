@@ -114,7 +114,8 @@ fn canonical_envelope(text: &str) -> Result<(String, String), CliError> {
     }
     let canonical = canonical_json(&value)
         .map_err(|e| CliError::usage(format!("invalid envelope JSON: {e}")))?;
-    Ok((canonical, crate::hex(&sha256(canonical.as_bytes()))))
+    let digest = crate::hex(&sha256(canonical.as_bytes()));
+    Ok((canonical, digest))
 }
 
 /// Parses and case-normalises `--expected`, rejecting anything that is not 64 hex characters.
@@ -148,7 +149,9 @@ pub fn run(args: &[String]) -> Result<(), CliError> {
         match flag {
             "--file" => {
                 if file.is_some() {
-                    return Err(CliError::usage(format!("--file given more than once\n{USAGE}")));
+                    return Err(CliError::usage(format!(
+                        "--file given more than once\n{USAGE}"
+                    )));
                 }
                 file = Some(value(&mut index, "--file")?);
             }
@@ -222,8 +225,11 @@ mod tests {
 
     #[test]
     fn canonical_json_sorts_keys_recursively_and_drops_whitespace() {
-        let a: Value = serde_json::from_str(r#"{ "b": 1, "a": { "z": [2, 3], "y": null } }"#).unwrap();
-        let b: Value = serde_json::from_str("{\n  \"a\": {\"y\": null, \"z\": [2, 3]},\n  \"b\": 1\n}").unwrap();
+        let a: Value =
+            serde_json::from_str(r#"{ "b": 1, "a": { "z": [2, 3], "y": null } }"#).unwrap();
+        let b: Value =
+            serde_json::from_str("{\n  \"a\": {\"y\": null, \"z\": [2, 3]},\n  \"b\": 1\n}")
+                .unwrap();
         let canonical = canonical_json(&a).unwrap();
         assert_eq!(canonical, r#"{"a":{"y":null,"z":[2,3]},"b":1}"#);
         assert_eq!(canonical, canonical_json(&b).unwrap());
@@ -244,7 +250,13 @@ mod tests {
     fn expected_hex_is_checked_and_lowercased() {
         let upper = "AB".repeat(32);
         assert_eq!(parse_expected(&upper).unwrap(), "ab".repeat(32));
-        for bad in ["", "ab", &"ab".repeat(31), &"ab".repeat(33), &"zz".repeat(32)] {
+        for bad in [
+            "",
+            "ab",
+            &"ab".repeat(31),
+            &"ab".repeat(33),
+            &"zz".repeat(32),
+        ] {
             assert!(parse_expected(bad).is_err(), "accepted {bad:?}");
         }
     }

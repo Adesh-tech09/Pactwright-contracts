@@ -49,7 +49,13 @@ fn matching_digest_is_valid_and_print_only_prints_it() {
     let file = write("valid", ENVELOPE);
     let path_str = file.to_str().unwrap();
 
-    let out = run(&["verify-envelope-hash", "--file", path_str, "--expected", &digest()]);
+    let out = run(&[
+        "verify-envelope-hash",
+        "--file",
+        path_str,
+        "--expected",
+        &digest(),
+    ]);
     assert_exit(&out, 0, "valid expected");
     assert_eq!(stdout(&out), "valid");
     assert!(out.stderr.is_empty());
@@ -69,7 +75,13 @@ fn expected_hex_is_case_insensitive() {
     let file = write("upper", ENVELOPE);
     let path_str = file.to_str().unwrap();
     let upper = digest().to_uppercase();
-    let out = run(&["verify-envelope-hash", "--file", path_str, "--expected", &upper]);
+    let out = run(&[
+        "verify-envelope-hash",
+        "--file",
+        path_str,
+        "--expected",
+        &upper,
+    ]);
     assert_exit(&out, 0, "uppercase expected");
     assert_eq!(stdout(&out), "valid");
     fs::remove_file(file).unwrap();
@@ -113,7 +125,13 @@ fn value_change_mismatch_exits_two_under_json() {
     // Changing one value changes the digest, so the original expected now mismatches.
     fs::remove_file(&file).unwrap();
     let file = write("mismatch", &ENVELOPE.replace("7500000", "7500001"));
-    let out = run(&["verify-envelope-hash", "--file", path_str, "--expected", &digest()]);
+    let out = run(&[
+        "verify-envelope-hash",
+        "--file",
+        path_str,
+        "--expected",
+        &digest(),
+    ]);
     assert_exit(&out, 2, "tampered value");
     fs::remove_file(file).unwrap();
 }
@@ -129,19 +147,47 @@ fn invalid_expected_and_arguments_exit_one() {
         &"ab".repeat(33),
         &"zz".repeat(32),
     ] {
-        let args = ["verify-envelope-hash", "--file", path_str, "--expected", bad];
+        let args = [
+            "verify-envelope-hash",
+            "--file",
+            path_str,
+            "--expected",
+            bad,
+        ];
         assert_exit(&run(&args), 1, bad);
     }
     assert_exit(&run(&["verify-envelope-hash"]), 1, "no args");
-    assert_exit(&run(&["verify-envelope-hash", "--file", path_str]), 1, "no expected");
-    assert_exit(&run(&["verify-envelope-hash", "--print-only"]), 1, "no file");
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", path_str, "--expected", &digest(), "--extra"]),
+        &run(&["verify-envelope-hash", "--file", path_str]),
+        1,
+        "no expected",
+    );
+    assert_exit(
+        &run(&["verify-envelope-hash", "--print-only"]),
+        1,
+        "no file",
+    );
+    assert_exit(
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            path_str,
+            "--expected",
+            &digest(),
+            "--extra",
+        ]),
         1,
         "unknown flag",
     );
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", path_str, "--expected", &digest(), "--print-only"]),
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            path_str,
+            "--expected",
+            &digest(),
+            "--print-only",
+        ]),
         0,
         "print-only with matching expected",
     );
@@ -152,7 +198,12 @@ fn invalid_expected_and_arguments_exit_one() {
 fn malformed_or_missing_files_fail_closed() {
     let file = write("not-json", "{ not json");
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", file.to_str().unwrap(), "--print-only"]),
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            file.to_str().unwrap(),
+            "--print-only",
+        ]),
         1,
         "invalid JSON",
     );
@@ -160,7 +211,12 @@ fn malformed_or_missing_files_fail_closed() {
 
     let file = write("array", "[1, 2, 3]");
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", file.to_str().unwrap(), "--print-only"]),
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            file.to_str().unwrap(),
+            "--print-only",
+        ]),
         1,
         "not an object",
     );
@@ -168,7 +224,12 @@ fn malformed_or_missing_files_fail_closed() {
 
     let file = write("empty", "{}");
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", file.to_str().unwrap(), "--print-only"]),
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            file.to_str().unwrap(),
+            "--print-only",
+        ]),
         1,
         "empty object",
     );
@@ -176,7 +237,12 @@ fn malformed_or_missing_files_fail_closed() {
 
     let missing = path("missing");
     assert_exit(
-        &run(&["verify-envelope-hash", "--file", missing.to_str().unwrap(), "--print-only"]),
+        &run(&[
+            "verify-envelope-hash",
+            "--file",
+            missing.to_str().unwrap(),
+            "--print-only",
+        ]),
         3,
         "missing file",
     );

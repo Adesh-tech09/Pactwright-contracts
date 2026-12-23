@@ -14,10 +14,8 @@ struct TempDir {
 
 impl TempDir {
     fn new(name: &str) -> Self {
-        let path = std::env::temp_dir().join(format!(
-            "pact-sign-diff-{}-{name}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("pact-sign-diff-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         Self { path }
@@ -115,8 +113,15 @@ fn added_and_removed_cases_and_files_are_flagged() {
     let out = diff(&a, &b);
     assert_exit(&out, 2, "added/removed");
     let out_text = text(&out);
-    assert!(out_text.contains("- case `gone` only in sets-a"), "{out_text}");
-    assert!(out_text.contains("+ case `new` only in sets-b"), "{out_text}");
+    let label = |dir: &TempDir| dir.path.file_name().unwrap().to_str().unwrap().to_string();
+    assert!(
+        out_text.contains(&format!("- case `gone` only in {}", label(&a))),
+        "{out_text}"
+    );
+    assert!(
+        out_text.contains(&format!("+ case `new` only in {}", label(&b))),
+        "{out_text}"
+    );
     assert!(out_text.contains("file extra.json"), "{out_text}");
     assert!(out_text.contains("+ file only in"), "{out_text}");
     // pact_id.json is identical and must not be listed.
@@ -144,6 +149,10 @@ fn missing_directories_and_bad_input_fail_closed() {
     let empty = TempDir::new("empty");
     assert_exit(&diff(&a, &empty), 1, "invalid JSON vs empty");
 
+    let odd = TempDir::new("bad-cases");
+    odd.write("v.json", "{\"cases\":{\"x\":1}}");
+    assert_exit(&diff(&odd, &odd), 1, "cases is not an array");
+
     let missing = a.path.join("does-not-exist");
     let out = run(&[
         "diff-vectors",
@@ -153,9 +162,18 @@ fn missing_directories_and_bad_input_fail_closed() {
     assert_exit(&out, 3, "missing directory");
 
     assert_exit(&run(&["diff-vectors"]), 1, "no args");
-    assert_exit(&run(&["diff-vectors", a.path.to_str().unwrap()]), 1, "one arg");
     assert_exit(
-        &run(&["diff-vectors", "--verbose", a.path.to_str().unwrap(), good.path.to_str().unwrap()]),
+        &run(&["diff-vectors", a.path.to_str().unwrap()]),
+        1,
+        "one arg",
+    );
+    assert_exit(
+        &run(&[
+            "diff-vectors",
+            "--verbose",
+            a.path.to_str().unwrap(),
+            good.path.to_str().unwrap(),
+        ]),
         1,
         "unknown flag",
     );
@@ -184,11 +202,7 @@ fn json_failure_envelope_has_code_verify() {
 #[test]
 fn real_test_vectors_are_identical_to_themselves() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test-vectors");
-    let out = run(&[
-        "diff-vectors",
-        dir.to_str().unwrap(),
-        dir.to_str().unwrap(),
-    ]);
+    let out = run(&["diff-vectors", dir.to_str().unwrap(), dir.to_str().unwrap()]);
     assert_exit(&out, 0, "self diff");
     assert!(text(&out).contains("identical"), "{}", text(&out));
 }

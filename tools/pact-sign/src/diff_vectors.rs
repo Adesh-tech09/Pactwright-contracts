@@ -57,6 +57,11 @@ fn read_json(file: &str, path: &Path) -> Result<Value, CliError> {
             "`{file}` must contain a JSON object"
         )));
     }
+    if value.get("cases").is_some_and(|cases| !cases.is_array()) {
+        return Err(CliError::usage(format!(
+            "`cases` in `{file}` must be an array"
+        )));
+    }
     Ok(value)
 }
 
@@ -117,11 +122,7 @@ fn field_diff(a: &Value, b: &Value, lines: &mut Vec<String>) {
                 }
             }
         }
-        _ => lines.push(format!(
-            "    - {}\n    + {}",
-            render(a),
-            render(b)
-        )),
+        _ => lines.push(format!("    - {}\n    + {}", render(a), render(b))),
     }
 }
 
@@ -152,8 +153,12 @@ fn diff_case_file(
                 render(left),
                 render(right)
             )),
-            (Some(left), None) => lines.push(format!("  - {key}: only in {a_label} ({})", render(left))),
-            (None, Some(right)) => lines.push(format!("  + {key}: only in {b_label} ({})", render(right))),
+            (Some(left), None) => {
+                lines.push(format!("  - {key}: only in {a_label} ({})", render(left)))
+            }
+            (None, Some(right)) => {
+                lines.push(format!("  + {key}: only in {b_label} ({})", render(right)))
+            }
             (None, None) => {}
         }
     }
@@ -255,14 +260,20 @@ fn run_diff(a_dir: &Path, b_dir: &Path) -> Result<(), CliError> {
                     differences.push(diff);
                 }
             }
-            (Some(_), None) => differences.push(Difference {
-                file: name.clone(),
-                lines: vec![format!("  - file only in {a_label}")],
-            }),
-            (None, Some(_)) => differences.push(Difference {
-                file: name.clone(),
-                lines: vec![format!("  + file only in {b_label}")],
-            }),
+            (Some(a_path), None) => {
+                read_json(name, a_path)?;
+                differences.push(Difference {
+                    file: name.clone(),
+                    lines: vec![format!("  - file only in {a_label}")],
+                });
+            }
+            (None, Some(b_path)) => {
+                read_json(name, b_path)?;
+                differences.push(Difference {
+                    file: name.clone(),
+                    lines: vec![format!("  + file only in {b_label}")],
+                });
+            }
             (None, None) => {}
         }
     }
