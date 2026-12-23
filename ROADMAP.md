@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-22 |
-| Progress | **87 / 93 tasks (93%)** |
+| Progress | **91 / 97 tasks (94%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -20,7 +20,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Foundations (this repo) | 9 | 9 | 100% |
 | Phase 1 — Contracts MVP | 64 | 64 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
-| Cross-cutting (this repo) | 13 | 13 | 100% |
+| Cross-cutting (this repo) | 17 | 17 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
 | Phase 9 — v2 | 1 | 0 | 0% |
 
@@ -146,11 +146,16 @@ Ongoing work whose issues live in this repo.
 - [x] **XC-27** `scripts/audit-bundle.sh`: reproducible audit tar.gz (`--out <dir>`, `--allow-dirty`) with contract sources, `Cargo.lock`, `rust-toolchain.toml`, `vendor/wasm/SHA256SUMS`, audit docs, commit metadata and `SHA256SUMS`, plus `--verify <tarball>` integrity check — wave · M · P8-01 · #216 · closes #216 (2026-12-21)
 - [x] **XC-28** `scripts/bench-compare.py`: reads `budget.toml` `[tier_b]` and prints a deterministic Markdown comparison of the M2 happy, denied/release, silence-pay and metered close lifecycle totals (CPU, read/write bytes, fee stroops), with an optional `--extend-ttl` add-on; unit tests in `scripts/test_bench_compare.py` — wave · M · C-12 · #217 · closes #217 (2026-12-21)
 - [x] **XC-29** `scripts/check-no-unbounded-storage.py`: scans non-test `contracts/pact/src` for non-`Config` `.instance().set(` writes and `panic!(`/`unwrap()`/`expect(`, ignoring comments, literals and `#[cfg(test)]`, with unit tests in `scripts/test_check_no_unbounded_storage.py` — wave · M · ARCH §4 · #218 · closes #218 (2026-12-21)
+- [x] **XC-30** `fuzz/README.md` invariant-to-target map with local `cargo bolero` commands and crash-seed triage; `scripts/check_fuzz_docs.sh` fails when a documented target is missing from the test sources — wave · T · C-16 · #207 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-31** `scripts/budget-diff.py`: compare measured metrics JSON against `budget.toml` ceilings, emit a Markdown table with baseline, measured, % delta and PASS/WARN/FAIL, and fail closed on over-ceiling or missing entrypoints, with tests in `scripts/test_budget_diff.py` — wave · M · C-12 · #208 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-32** `scripts/fee-ratio-check.py`: read settle fee stroops from `budget.toml`, show USD cost at $0.10/$0.25/$0.50/$1.00 XLM scenarios with `Decimal`, and exit non-zero when settle exceeds 0.5% of $1.00 at `--xlm-usd`, with tests in `scripts/test_fee_ratio_check.py` — wave · M · C-12 · #209 · `feat/scripts-tooling-207-210` (2026-12-21)
+- [x] **XC-33** `scripts/check-wasm-size.sh`: check the WASM exists, starts with the WASM magic header and stays within a configurable byte ceiling (default 60 KiB), print size, ceiling and headroom in bytes and %, with failure-mode tests in `scripts/test_check_wasm_size.py` — wave · T · C-17 · #210 · `feat/scripts-tooling-207-210` (2026-12-21)
 
 ## Update log
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | `feat/scripts-tooling-207-210` (#207, #208, #209, #210) | XC-30, XC-31, XC-32, XC-33 (new, `[x]`) | Four script-and-docs issues in one branch: expanded `fuzz/README.md` with the invariant 1–8 to target map, local Bolero commands and crash-seed triage, checked by `scripts/check_fuzz_docs.sh` (#207, XC-30); added `scripts/budget-diff.py` comparing measured JSON against `budget.toml` ceilings with Markdown output and hard failure on missing entrypoints or over-ceiling values (#208, XC-31); added `scripts/fee-ratio-check.py` using `Decimal` to show settle fee USD cost at four XLM price scenarios and fail when settle exceeds 0.5% of $1.00 at the reference price, plus `[fees_stroops]` in `budget.toml` (#209, XC-32); added `scripts/check-wasm-size.sh` for WASM magic and 60 KiB ceiling with headroom output (#210, XC-33). Tests in `scripts/test_*.py` cover positive, boundary and negative cases. No contract source, core-team path, vendor WASM, workflow or lockfile changed. Progress 87/93 (93%) → **91/97 (94%)**. |
 | 2026-12-22 | dependabot #241 | — | Cargo minor/patch group: serde_json 1.0.157 and stellar-strkey 1.0.1 in `Cargo.lock`. Progress unchanged, 87/93. |
 | 2026-12-22 | dependabot #233 | — | GitHub Actions group: upload-artifact v7.0.2, github/codeql-action v4.39.6, ossf/scorecard-action v2.6.0 and the Tollcraft cost-linter pin. Progress unchanged, 87/93. |
 | 2026-12-22 | `feat/scripts-219-222` (#219, #220, #221, #222) | C-61, C-62, C-63, C-64 (all new, `[x]`) | Four read-only deployment/audit scripts in one PR: `scripts/pubnet-preflight.sh` with `--skip-tests`, fail-fast remediation and pass/fail summary plus offline tests (#219, C-61); `scripts/verify-bindings-fresh.sh` diffing temp-generated TS bindings against `dist/bindings` or syntax-checking them, with `scripts/README.md` usage and offline tests (#220, C-62); `scripts/rent-estimator.py` projecting ledger counts and stroop rent over TTL + GRACE windows with `Decimal` and tests (#221, C-63); `scripts/check-notice-credits.py` asserting all 7 NOTICE credits and attributions with tests (#222, C-64). No contract code, core-team path, vendor WASM, workflow or `Cargo.lock` change; `.gitignore` ignores Python bytecode. Progress 83/89 (93%) → **87/93 (93%)**. |
