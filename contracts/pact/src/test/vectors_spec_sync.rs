@@ -32,7 +32,11 @@ fn vector_files(dir: &Path) -> Result<Vec<String>, String> {
 }
 
 fn missing_from_spec(spec: &str, files: &[String]) -> Vec<String> {
-    files.iter().filter(|name| !spec.contains(name.as_str())).cloned().collect()
+    files
+        .iter()
+        .filter(|name| !spec.contains(name.as_str()))
+        .cloned()
+        .collect()
 }
 
 fn check_spec(spec: &str, files: &[String]) -> Result<(), String> {
@@ -43,7 +47,10 @@ fn check_spec(spec: &str, files: &[String]) -> Result<(), String> {
     if missing.is_empty() {
         Ok(())
     } else {
-        Err(format!("docs/HASHING_SPEC.md does not describe: {}", missing.join(", ")))
+        Err(format!(
+            "docs/HASHING_SPEC.md does not describe: {}",
+            missing.join(", ")
+        ))
     }
 }
 
@@ -52,7 +59,10 @@ fn hashing_spec_mentions_every_vector_file() {
     let files = vector_files(&vectors_dir()).unwrap();
     let spec = fs::read_to_string(spec_path()).unwrap();
     check_spec(&spec, &files).unwrap();
-    assert!(files.len() >= 7, "expected at least the seven hash vectors, found {files:?}");
+    assert!(
+        files.len() >= 7,
+        "expected at least the seven hash vectors, found {files:?}"
+    );
 }
 
 #[test]
@@ -62,7 +72,10 @@ fn missing_vector_in_the_spec_fails_closed() {
     assert!(one_missing.contains("merkle.json"), "{one_missing}");
     assert!(!one_missing.contains("nonce.json"), "{one_missing}");
     let two_missing = check_spec("", &files).unwrap_err();
-    assert!(two_missing.contains("nonce.json, merkle.json"), "{two_missing}");
+    assert!(
+        two_missing.contains("nonce.json, merkle.json"),
+        "{two_missing}"
+    );
     assert!(check_spec("nonce.json and merkle.json", &files).is_ok());
     let empty = check_spec("anything", &[]).unwrap_err();
     assert!(empty.contains("no vector files"), "{empty}");
