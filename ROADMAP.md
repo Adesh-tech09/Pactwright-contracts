@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-23 |
-| Progress | **92 / 98 tasks (94%)** |
+| Progress | **96 / 102 tasks (94%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -18,7 +18,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 | Section | Tasks | Done | % |
 |---|---|---|---|
 | Foundations (this repo) | 9 | 9 | 100% |
-| Phase 1 — Contracts MVP | 65 | 65 | 100% |
+| Phase 1 — Contracts MVP | 69 | 69 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
 | Cross-cutting (this repo) | 17 | 17 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
@@ -107,6 +107,10 @@ The `pact` escrow contract on testnet, tested and cost-bounded.
 - [x] **C-63** `scripts/rent-estimator.py`: ledger counts at ~5 s/ledger and rent stroops for configurable entry bytes, TTL windows and `GRACE_LEDGERS` using `Decimal` and integer arithmetic; unit and CLI tests in `scripts/test_rent_estimator.py` — wave · M · P8-06 · #221 (2026-12-21)
 - [x] **C-64** `scripts/check-notice-credits.py`: case-insensitive check that `NOTICE` credits all 7 source projects and their license attributions; unit and CLI tests in `scripts/test_check_notice_credits.py` — wave · T · XC-08 · #222 (2026-12-21)
 - [x] **C-65** `test/fuzz_escrow_pool.rs`: bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes, settlement orders and injected failed calls, asserting `token.balance(pact_contract) == sum(active_pact.cap)` after every operation and `0` when all pacts are terminal — wave · H · C-11, C-16 · ARCH §4.5 inv. 3 · #191 (2026-12-20)
+- [x] **C-66** `test/fuzz_id_derivation.rs`: bolero properties for `nonce_from_key` and `pact_id` — arbitrary 0..512-byte idempotency keys and 32-byte condition hashes never panic, are deterministic and give distinct outputs (prefix and NUL-delimited keys included); `open` returns the documented id and a repeat open fails closed with `AlreadyExists` — wave · M · C-16 · ARCH §4 · #195 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-67** `test/fuzz_verdict_sig.rs`: random 64-byte signatures and single-bit flips of `pact_id`, `condition_hash`, `envelope_hash`, `amount` and the signature (bits 0 and 511 included) are all rejected by `record_verdict`, the pact stays `Funded` with its escrow intact, and the untouched pair is still accepted — wave · H · C-16 · ARCH §4.4 · #196 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-68** `test/fuzz_meter_sig.rs`: random signatures and single-bit mutations of a buyer-signed `UsageVoucher` (units, `pact_id`, signature; `units + 1` on a valid voucher; a foreign key; another pact's voucher) never settle `close_meter`; the pact stays `Funded`, and the untouched voucher still settles — wave · H · P7-01, C-16 · ARCH §4.4, ADR-010 · #197 · `test/fuzz-adversarial-harnesses` (2026-12-21)
+- [x] **C-69** `test/fuzz_terminal_absorbing.rs`: after each of the five terminal paths (M2 settle, `Silence::Pay` settle, `close_meter`, Denied release, expired release), random sequences of `record_verdict`, `settle`, `close_meter`, `release`, `extend_pact_ttl` and ledger advances leave `get_pact` and every token balance identical — wave · M · C-16 · ARCH_ESSENTIALS §4 · #198 · `test/fuzz-adversarial-harnesses` (2026-12-21)
 
 ## Phase 7 — v1
 
@@ -156,6 +160,7 @@ Ongoing work whose issues live in this repo.
 
 | Date | PR / change | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | `test/fuzz-adversarial-harnesses` (#287; #195, #196, #197, #198) | C-66, C-67, C-68, C-69 (new, `[x]`) | Four test-only bolero harnesses, each registered in `test/mod.rs` and listed in `fuzz/README.md`: `fuzz_id_derivation.rs` (nonce and `pact_id` determinism and distinctness, repeat `open` fails closed), `fuzz_verdict_sig.rs` (random signatures and single-bit mutations rejected by `record_verdict`), `fuzz_meter_sig.rs` (the same for `close_meter` vouchers) and `fuzz_terminal_absorbing.rs` (every terminal path stays byte-identical under random calls and ledger jumps). No contract, hashing, workflow, lockfile or core-team path changed. Progress 92/98 (94%) → **96/102 (94%)**, Phase 1 65 → 69. |
 | 2026-12-23 | `test/fuzz-escrow-pool-191` (#286) | C-65 (new, `[x]`) | Added `contracts/pact/src/test/fuzz_escrow_pool.rs` (wired in `test/mod.rs`) with bolero property tests fuzzing 2..8 concurrent pacts across multiple buyers and sellers with random caps, outcomes (verdict allow/deny/expire, silence refund/pay, metered close/expire), shuffled and interleaved settlement orders, and injected failed calls (duplicate open, premature release/settle, invalid verdict/signature/over-cap, cross-pact replay, invalid usage vouchers, post-terminal calls). Asserts `token.balance(pact_contract) == sum(active_pact.cap)` and full supply conservation after every single operation, and strictly `0` when all pacts reach terminal state. Test-only; no core-team path, workflow, vendor WASM, or lockfile changed. Progress 91/97 (94%) → **92/98 (94%)**. |
 | 2026-12-21 | `feat/scripts-tooling-207-210` (#207, #208, #209, #210) | XC-30, XC-31, XC-32, XC-33 (new, `[x]`) | Four script-and-docs issues in one branch: expanded `fuzz/README.md` with the invariant 1–8 to target map, local Bolero commands and crash-seed triage, checked by `scripts/check_fuzz_docs.sh` (#207, XC-30); added `scripts/budget-diff.py` comparing measured JSON against `budget.toml` ceilings with Markdown output and hard failure on missing entrypoints or over-ceiling values (#208, XC-31); added `scripts/fee-ratio-check.py` using `Decimal` to show settle fee USD cost at four XLM price scenarios and fail when settle exceeds 0.5% of $1.00 at the reference price, plus `[fees_stroops]` in `budget.toml` (#209, XC-32); added `scripts/check-wasm-size.sh` for WASM magic and 60 KiB ceiling with headroom output (#210, XC-33). Tests in `scripts/test_*.py` cover positive, boundary and negative cases. No contract source, core-team path, vendor WASM, workflow or lockfile changed. Progress 87/93 (93%) → **91/97 (94%)**. |
 | 2026-12-22 | dependabot #241 | — | Cargo minor/patch group: serde_json 1.0.157 and stellar-strkey 1.0.1 in `Cargo.lock`. Progress unchanged, 87/93. |
