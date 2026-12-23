@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Last updated | 2026-12-22 |
-| Progress | **83 / 89 tasks (93%)** |
+| Progress | **87 / 93 tasks (93%)** |
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · owner `core`/`wave` · size `T`/`M`/`H`.
 
@@ -17,8 +17,9 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (ADR) · 
 
 | Section | Tasks | Done | % |
 |---|---|---|---|
+| 2026-12-22 | `feat/scripts-219-222` (#219, #220, #221, #222) | C-61, C-62, C-63, C-64 (all new, `[x]`) | Four read-only deployment/audit scripts in one PR: `scripts/pubnet-preflight.sh` with `--skip-tests`, fail-fast remediation and pass/fail summary plus offline tests (#219, C-61); `scripts/verify-bindings-fresh.sh` diffing temp-generated TS bindings against `dist/bindings` or syntax-checking them, with `scripts/README.md` usage and offline tests (#220, C-62); `scripts/rent-estimator.py` projecting ledger counts and stroop rent over TTL + GRACE windows with `Decimal` and tests (#221, C-63); `scripts/check-notice-credits.py` asserting all 7 NOTICE credits and attributions with tests (#222, C-64). No contract code, core-team path, vendor WASM, workflow or `Cargo.lock` change; `.gitignore` ignores Python bytecode. Progress 83/89 (93%) → **87/93 (93%)**. |
 | Foundations (this repo) | 9 | 9 | 100% |
-| Phase 1 — Contracts MVP | 60 | 60 | 100% |
+| Phase 1 — Contracts MVP | 64 | 64 | 100% |
 | Phase 7 — v1 | 1 | 1 | 100% |
 | Cross-cutting (this repo) | 13 | 13 | 100% |
 | Phase 8 — Audit and mainnet | 5 | 0 | 0% |
@@ -102,6 +103,10 @@ The `pact` escrow contract on testnet, tested and cost-bounded.
 - [x] **C-58** `test/vectors_delivery_edge.rs`: delivery receipt digest parity for empty, single-zero-byte, invalid-UTF-8 binary and 64 KiB bodies, one-byte and trailing-newline differences, and ed25519 sign/verify round-trip negatives — wave · T · C-03 · #172 (2026-12-21)
 - [x] **C-59** `test/vectors_receipt_leaf_edge.rs`: receipt leaf across all four transitions with present, zeroed and absent `envelope_hash`, `to_seller > i64::MAX`, `ledger = 0` and `u32::MAX`, seller/buyer swap and tamper negatives — wave · M · C-03 · #173 (2026-12-21)
 - [x] **C-60** `test/vectors_merkle_sizes.rs`: sorted-pair SHA-256 trees of 1, 2, 3, 5, 7, 8, 15 and 16 leaves with pinned roots, per-leaf proofs, flipped leaf/sibling/root negatives, identical-leaf and malformed-proof cases — wave · M · C-03 · #174 (2026-12-21)
+- [x] **C-61** `scripts/pubnet-preflight.sh`: read-only pubnet readiness checklist (clean tree, pubnet confirmation, `budget.toml` Tier B baselines, `Cargo.lock`, vendor hashes, audit scope, WASM magic/size, `cargo test --locked` with `--skip-tests`), stops at first failure with remediation and pass/fail summary; offline tests in `scripts/test-pubnet-preflight.sh` — wave · M · P8-03 · #219 (2026-12-21)
+- [x] **C-62** `scripts/verify-bindings-fresh.sh`: generate TypeScript bindings into a temp dir, diff against `dist/bindings` or validate syntax, graceful message when `stellar` CLI is missing; offline tests in `scripts/test-verify-bindings-fresh.sh` and usage in `scripts/README.md` — wave · M · C-17 · #220 (2026-12-21)
+- [x] **C-63** `scripts/rent-estimator.py`: ledger counts at ~5 s/ledger and rent stroops for configurable entry bytes, TTL windows and `GRACE_LEDGERS` using `Decimal` and integer arithmetic; unit and CLI tests in `scripts/test_rent_estimator.py` — wave · M · P8-06 · #221 (2026-12-21)
+- [x] **C-64** `scripts/check-notice-credits.py`: case-insensitive check that `NOTICE` credits all 7 source projects and their license attributions; unit and CLI tests in `scripts/test_check_notice_credits.py` — wave · T · XC-08 · #222 (2026-12-21)
 
 ## Phase 7 — v1
 
